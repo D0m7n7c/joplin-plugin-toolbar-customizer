@@ -10,9 +10,6 @@ strikethrough, underline, highlight, superscript and subscript.
 > Contributions and maintainers are very welcome: if you'd like to improve or
 > take over the project, please open an issue or pull request.
 
-> Works in the **CodeMirror 6 Markdown editor** on **desktop** (Joplin 3.6 or
-> later). The Rich Text (WYSIWYG) editor's toolbar is not changed.
-
 ## Features
 
 ### Formatting buttons
