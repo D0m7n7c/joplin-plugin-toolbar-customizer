@@ -1,0 +1,43 @@
+{
+  "name": "joplin-plugin-toolbar-customizer",
+  "version": "0.1.7",
+  "scripts": {
+    "dist": "webpack --env joplin-plugin-config=buildMain && webpack --env joplin-plugin-config=buildExtraScripts && webpack --env joplin-plugin-config=createArchive",
+    "prepare": "npm run dist",
+    "updateVersion": "webpack --env joplin-plugin-config=updateVersion",
+    "update": "npm install -g generator-joplin && yo joplin --node-package-manager npm --update --force",
+    "pretest": "tsc -p tsconfig.test.json",
+    "test": "node --test dist-test/test/*.test.js"
+  },
+  "license": "MIT",
+  "keywords": [
+    "joplin-plugin"
+  ],
+  "files": [
+    "publish"
+  ],
+  "devDependencies": {
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.38.0",
+    "@types/node": "^22.10.2",
+    "chalk": "^4.1.0",
+    "copy-webpack-plugin": "^13.0.1",
+    "fs-extra": "^11.3.6",
+    "glob": "^8.0.3",
+    "tar": "^7.5.19",
+    "ts-loader": "^9.6.2",
+    "typescript": "^5.9.3",
+    "webpack": "^5.108.3",
+    "webpack-cli": "^4.10.0"
+  },
+  "description": "Toolbar Customizer for Joplin",
+  "author": "D0m7n7c",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/D0m7n7c/joplin-plugin-toolbar-customizer.git"
+  },
+  "homepage": "https://github.com/D0m7n7c/joplin-plugin-toolbar-customizer",
+  "bugs": {
+    "url": "https://github.com/D0m7n7c/joplin-plugin-toolbar-customizer/issues"
+  }
+}

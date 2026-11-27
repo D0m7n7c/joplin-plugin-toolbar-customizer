@@ -1,0 +1,178 @@
+/* dialog/dialog.css — styles for the customize dialog, using Joplin's theme variables. */
+
+/* Joplin sizes the dialog to #joplin-plugin-content, which is a block element
+   and would otherwise stay at the iframe's default width of 300px. */
+#joplin-plugin-content {
+	width: max-content;
+}
+
+.tc {
+	width: 600px;
+	padding: 4px 4px 0;
+	box-sizing: border-box;
+	color: var(--joplin-color);
+	font-family: var(--joplin-font-family);
+	font-size: var(--joplin-font-size, 13px);
+}
+
+.tc-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.tc-title {
+	margin: 0 0 10px;
+	font-size: 1.25em;
+	font-weight: 600;
+}
+
+.tc-link {
+	border: none;
+	background: none;
+	padding: 0;
+	color: var(--joplin-url-color, var(--joplin-color));
+	font: inherit;
+	cursor: pointer;
+}
+
+.tc-link:hover {
+	text-decoration: underline;
+}
+
+.tc-list {
+	list-style: none;
+	margin: 0 0 8px;
+	padding: 0;
+	max-height: 420px;
+	overflow-y: auto;
+	border: 1px solid var(--joplin-divider-color, #ddd);
+	border-radius: 4px;
+}
+
+.tc-row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 30px;
+	padding: 0 6px 0 4px;
+	border-bottom: 1px solid var(--joplin-divider-color, #eee);
+	background: var(--joplin-background-color);
+	user-select: none;
+}
+
+.tc-row:last-child {
+	border-bottom: none;
+}
+
+.tc-row:hover {
+	background: var(--joplin-background-color-hover3, rgba(0, 0, 0, 0.04));
+}
+
+.tc-grip {
+	width: 16px;
+	padding: 4px 0;
+	text-align: center;
+	font-size: 12px;
+	color: var(--joplin-color-faded, #999);
+}
+
+.tc-grip[draggable="true"] {
+	cursor: grab;
+}
+
+.tc-grip[draggable="true"]:hover {
+	color: var(--joplin-color);
+}
+
+.tc-check {
+	margin: 0;
+}
+
+.tc-check:disabled {
+	opacity: 0.4;
+}
+
+.tc-pinned {
+	background: var(--joplin-background-color3, rgba(0, 0, 0, 0.03));
+}
+
+.tc-pinned:hover {
+	background: var(--joplin-background-color3, rgba(0, 0, 0, 0.03));
+}
+
+/* Keeps the label column aligned with the movable rows, which end in two
+   24px arrow buttons. */
+.tc-pinned .tc-label {
+	margin-right: 56px;
+}
+
+.tc-preview {
+	width: 20px;
+	min-width: 20px;
+	text-align: center;
+	font-size: 16px;
+	color: var(--joplin-color3, var(--joplin-color));
+}
+
+.tc-label {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.tc-sep .tc-label {
+	font-style: italic;
+	color: var(--joplin-color-faded, #999);
+}
+
+.tc-sep .tc-preview::before {
+	content: "";
+	display: inline-block;
+	width: 1px;
+	height: 14px;
+	vertical-align: middle;
+	background: var(--joplin-color-faded, #999);
+}
+
+.tc-off .tc-preview,
+.tc-off .tc-label {
+	opacity: 0.4;
+}
+
+.tc-move {
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: none;
+	border-radius: 3px;
+	background: none;
+	color: var(--joplin-color-faded, var(--joplin-color));
+	font-size: 11px;
+	cursor: pointer;
+}
+
+.tc-move:hover:not(:disabled) {
+	background: var(--joplin-divider-color, rgba(0, 0, 0, 0.08));
+	color: var(--joplin-color);
+}
+
+.tc-move:disabled {
+	opacity: 0.25;
+	cursor: default;
+}
+
+.tc-dragging {
+	opacity: 0.4;
+}
+
+.tc-drop-before {
+	box-shadow: inset 0 2px 0 var(--joplin-url-color, #2a78e4);
+}
+
+.tc-drop-after {
+	box-shadow: inset 0 -2px 0 var(--joplin-url-color, #2a78e4);
+}
