@@ -16,9 +16,9 @@
 import joplin from 'api';
 import { ContentScriptType, MenuItemLocation, SettingItemType, ToolbarButtonLocation } from 'api/types';
 import { FORMATS, FormatDefinition, TOGGLE_FORMAT_COMMAND, specFor } from './formats';
-import { Layout, ToolbarItem, buildRows, layoutFromRows, parseInventory, parseLayout, pinnedRows, sanitizeInventory, withoutPinned } from './layout';
+import { Layout, ToolbarItem, buildLists, isValidKey, layoutFromToolbar, parseInventory, parseLayout, pinnedRows, sanitizeInventory, withoutPinned } from './layout';
 import { CUSTOMIZE_ICON, CUSTOMIZE_KEY, CUSTOMIZE_LABEL, SECTION_ICON, fallbackItems, fallbackLabel } from './catalogue';
-import { buildCss } from './css';
+import { DIALOG_ID, buildCss } from './css';
 import { renderDialog } from './dialogHtml';
 
 const SECTION = 'toolbarCustomizer';
@@ -65,7 +65,8 @@ async function applyLayout(layout: Layout | null) {
 	const name = `toolbar-${Date.now()}.css`;
 	const file = `${dir}${separator}${name}`;
 
-	await fs.writeFile(file, buildCss(layout, PINNED_KEYS), 'utf8');
+	const presentKeys = inventory.length ? inventory.map(item => item.key) : null;
+	await fs.writeFile(file, buildCss(layout, PINNED_KEYS, presentKeys), 'utf8');
 	for (const old of await fs.readdir(dir)) {
 		if (old === name || !CSS_FILE_PATTERN.test(old)) continue;
 		try {
@@ -86,16 +87,19 @@ async function handleEditorMessage(message: any) {
 	inventory = items;
 	inventoryJson = json;
 	await joplin.settings.setValue(S_INVENTORY, json);
+
+	// Gaps of added separators attach to entries that are really there, so the
+	// stylesheet depends on the toolbar's contents.
+	const layout = await savedLayout();
+	if (layout) await applyLayout(layout);
 }
 
-function parseSubmittedRows(json: unknown): { key: string; visible: boolean }[] | null {
+// The dialog submits the keys of its toolbar list, in order.
+function parseSubmittedToolbar(json: unknown): string[] | null {
 	if (typeof json !== 'string' || !json) return null;
 	try {
 		const raw = JSON.parse(json);
-		if (!Array.isArray(raw)) return null;
-		return raw
-			.filter(row => row && typeof row.key === 'string')
-			.map(row => ({ key: row.key, visible: row.visible !== false }));
+		return Array.isArray(raw) ? raw.filter(isValidKey) : null;
 	} catch (error) {
 		return null;
 	}
@@ -107,18 +111,25 @@ async function openCustomizeDialog(dialog: string) {
 	const items = inventory.length ? inventory : fallbackItems();
 	const layout = await savedLayout();
 
-	const rows = buildRows(items, layout, labelFor, PINNED_KEYS);
-	const defaults = buildRows(items, null, labelFor, PINNED_KEYS);
+	const defaults = buildLists(items, null, labelFor, PINNED_KEYS);
 	const pinned = pinnedRows(items, labelFor, PINNED_KEYS);
-	await joplin.views.dialogs.setHtml(dialog, renderDialog(rows, defaults, pinned));
+	let lists = buildLists(items, layout, labelFor, PINNED_KEYS);
 
-	const result = await joplin.views.dialogs.open(dialog);
+	// Every button of a Joplin dialog closes it. Reset therefore reopens the
+	// dialog with Joplin's order; nothing is saved until the user clicks Save.
+	let result;
+	for (;;) {
+		await joplin.views.dialogs.setHtml(dialog, renderDialog(lists, defaults, pinned));
+		result = await joplin.views.dialogs.open(dialog);
+		if (result.id !== 'reset') break;
+		lists = defaults;
+	}
 	if (result.id !== 'ok') return;
 
-	const submitted = parseSubmittedRows(result.formData?.toolbarCustomizer?.state);
-	if (!submitted || !submitted.length) return;
+	const submitted = parseSubmittedToolbar(result.formData?.toolbarCustomizer?.state);
+	if (!submitted) return;
 
-	const newLayout = layoutFromRows(submitted, layout, PINNED_KEYS);
+	const newLayout = layoutFromToolbar(submitted, items, layout, PINNED_KEYS);
 	await joplin.settings.setValue(S_LAYOUT, JSON.stringify(newLayout));
 	await applyLayout(newLayout);
 }
@@ -162,10 +173,11 @@ joplin.plugins.register({
 			await joplin.views.toolbarButtons.create(`${commandName}.button`, commandName, ToolbarButtonLocation.EditorToolbar);
 		}
 
-		const dialog = await joplin.views.dialogs.create('toolbarCustomizerDialog');
+		const dialog = await joplin.views.dialogs.create(DIALOG_ID);
 		await joplin.views.dialogs.addScript(dialog, './dialog/dialog.css');
 		await joplin.views.dialogs.addScript(dialog, './dialog/dialog.js');
 		await joplin.views.dialogs.setButtons(dialog, [
+			{ id: 'reset', title: 'Reset' },
 			{ id: 'cancel', title: 'Cancel' },
 			{ id: 'ok', title: 'Save' },
 		]);

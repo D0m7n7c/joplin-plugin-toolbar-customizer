@@ -7,19 +7,12 @@
 }
 
 .tc {
-	width: 600px;
+	width: 720px;
 	padding: 4px 4px 0;
 	box-sizing: border-box;
 	color: var(--joplin-color);
 	font-family: var(--joplin-font-family);
 	font-size: var(--joplin-font-size, 13px);
-}
-
-.tc-head {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 12px;
 }
 
 .tc-title {
@@ -28,27 +21,116 @@
 	font-weight: 600;
 }
 
-.tc-link {
-	border: none;
-	background: none;
-	padding: 0;
-	color: var(--joplin-url-color, var(--joplin-color));
-	font: inherit;
-	cursor: pointer;
+.tc-body {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin-bottom: 4px;
 }
 
-.tc-link:hover {
-	text-decoration: underline;
+.tc-col {
+	flex: 1;
+	min-width: 0;
+}
+
+.tc-col-title {
+	height: 22px;
+	color: var(--joplin-color-faded, var(--joplin-color));
 }
 
 .tc-list {
 	list-style: none;
-	margin: 0 0 8px;
+	margin: 0;
 	padding: 0;
-	max-height: 420px;
+	height: 380px;
 	overflow-y: auto;
 	border: 1px solid var(--joplin-divider-color, #ddd);
 	border-radius: 4px;
+	background: var(--joplin-background-color);
+}
+
+.tc-list:focus {
+	outline: none;
+}
+
+/* Scrollbar like in Joplin's own window (main.scss there), with its theme
+   colours. Without this the webview shows the browser's light default
+   scrollbar, also in dark themes. */
+.tc-list::-webkit-scrollbar {
+	width: 7px;
+}
+
+.tc-list::-webkit-scrollbar-corner {
+	background: none;
+}
+
+.tc-list::-webkit-scrollbar-track {
+	border: none;
+	background: transparent;
+}
+
+.tc-list::-webkit-scrollbar-thumb {
+	background: var(--joplin-scrollbar-thumb-color, color-mix(in srgb, var(--joplin-color) 30%, transparent));
+	border-radius: 5px;
+}
+
+.tc-list::-webkit-scrollbar-thumb:hover {
+	background: var(--joplin-scrollbar-thumb-color-hover, color-mix(in srgb, var(--joplin-color) 45%, transparent));
+}
+
+/* Focus and drop-target frame. It is drawn by the wrapper, on top of the
+   list: inside the list, Joplin paints the scrolled rows (and their
+   highlight) above any frame. It covers exactly the list's own border. */
+.tc-frame {
+	position: relative;
+}
+
+.tc-frame:has(> .tc-list:focus-visible)::after,
+.tc-frame:has(> .tc-list.tc-drop-target)::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border: 2px solid var(--joplin-url-color, #2a78e4);
+	border-radius: 4px;
+	pointer-events: none;
+	z-index: 2;
+}
+
+/* Both button columns stay in place, so they can be clicked repeatedly. */
+.tc-buttons {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.tc-transfer {
+	align-self: center;
+}
+
+.tc-reorder {
+	margin-top: 22px; /* aligned with the top of the lists, below the column titles */
+}
+
+.tc-btn {
+	min-width: 32px;
+	height: 30px;
+	padding: 0 8px;
+	border: 1px solid var(--joplin-divider-color, #ddd);
+	border-radius: 4px;
+	background: var(--joplin-background-color);
+	color: var(--joplin-color);
+	font: inherit;
+	font-size: 12px;
+	cursor: pointer;
+}
+
+.tc-btn:hover:not(:disabled) {
+	background: var(--joplin-background-color-hover3, rgba(0, 0, 0, 0.08));
+}
+
+.tc-btn:disabled {
+	opacity: 0.35;
+	cursor: default;
 }
 
 .tc-row {
@@ -56,56 +138,46 @@
 	align-items: center;
 	gap: 8px;
 	height: 30px;
-	padding: 0 6px 0 4px;
+	padding: 0 8px;
 	border-bottom: 1px solid var(--joplin-divider-color, #eee);
-	background: var(--joplin-background-color);
 	user-select: none;
+	cursor: default;
 }
 
-.tc-row:last-child {
-	border-bottom: none;
-}
-
-.tc-row:hover {
-	background: var(--joplin-background-color-hover3, rgba(0, 0, 0, 0.04));
-}
-
-.tc-grip {
-	width: 16px;
-	padding: 4px 0;
-	text-align: center;
-	font-size: 12px;
-	color: var(--joplin-color-faded, #999);
-}
-
-.tc-grip[draggable="true"] {
+.tc-row[draggable="true"] {
 	cursor: grab;
 }
 
-.tc-grip[draggable="true"]:hover {
-	color: var(--joplin-color);
+/* Hover: a lighter shade of the selection colour. */
+.tc-row[data-key]:hover {
+	background: color-mix(in srgb, var(--joplin-background-color-hover3, #cbdaf1) 45%, transparent);
 }
 
-.tc-check {
-	margin: 0;
+.tc-row[data-key].tc-selected,
+.tc-row[data-key].tc-selected:hover {
+	background: var(--joplin-background-color-hover3, #cbdaf1);
 }
 
-.tc-check:disabled {
-	opacity: 0.4;
-}
+
 
 .tc-pinned {
 	background: var(--joplin-background-color3, rgba(0, 0, 0, 0.03));
+	color: var(--joplin-color-faded, var(--joplin-color));
 }
 
-.tc-pinned:hover {
-	background: var(--joplin-background-color3, rgba(0, 0, 0, 0.03));
+.tc-pin {
+	font-size: 11px;
+	color: var(--joplin-color-faded, #999);
 }
 
-/* Keeps the label column aligned with the movable rows, which end in two
-   24px arrow buttons. */
-.tc-pinned .tc-label {
-	margin-right: 56px;
+.tc-template .tc-label {
+	font-weight: 600;
+}
+
+/* A short line sets the Separator entry apart from the hidden buttons below. */
+.tc-template {
+	border-bottom: 1px solid var(--joplin-color-faded, #999);
+	margin-bottom: 4px;
 }
 
 .tc-preview {
@@ -138,41 +210,30 @@
 	background: var(--joplin-color-faded, #999);
 }
 
-.tc-off .tc-preview,
-.tc-off .tc-label {
-	opacity: 0.4;
-}
-
-.tc-move {
-	width: 24px;
-	height: 24px;
-	padding: 0;
-	border: none;
-	border-radius: 3px;
-	background: none;
-	color: var(--joplin-color-faded, var(--joplin-color));
-	font-size: 11px;
-	cursor: pointer;
-}
-
-.tc-move:hover:not(:disabled) {
-	background: var(--joplin-divider-color, rgba(0, 0, 0, 0.08));
-	color: var(--joplin-color);
-}
-
-.tc-move:disabled {
-	opacity: 0.25;
-	cursor: default;
-}
-
 .tc-dragging {
 	opacity: 0.4;
 }
 
-.tc-drop-before {
-	box-shadow: inset 0 2px 0 var(--joplin-url-color, #2a78e4);
+/* The drop marker sits exactly on the line between two rows. */
+.tc-row {
+	position: relative;
 }
 
-.tc-drop-after {
-	box-shadow: inset 0 -2px 0 var(--joplin-url-color, #2a78e4);
+.tc-drop-before::before,
+.tc-drop-after::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	height: 3px;
+	background: var(--joplin-url-color, #2a78e4);
+	pointer-events: none;
+}
+
+.tc-drop-before::before {
+	top: -2px;
+}
+
+.tc-drop-after::after {
+	bottom: -2px;
 }

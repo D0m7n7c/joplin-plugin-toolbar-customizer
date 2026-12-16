@@ -37,15 +37,28 @@ the built-in ones.
 ### Customize the toolbar
 
 *Tools -> Customize toolbar…* (or the sliders button in the toolbar) opens a
-list of all toolbar buttons — Joplin's own, this plugin's and those added by
-other plugins — plus the separators.
+dialog with two lists:
 
-- **Drag** a row by its handle (=), use the **arrows**, or press **Alt+Up / Alt+Down** to move it.
-- **Untick** a row to hide that button.
-- **Restore default** brings back Joplin's order with everything visible.
+- **Available**: a *Separator* entry and every hidden button.
+- **Toolbar**: what the Markdown toolbar shows, in order: Joplin's own
+  buttons, this plugin's and those added by other plugins, plus separators.
+
+How to use it:
+
+- Select a row, then use the buttons between the lists to **add** it to the
+  toolbar (after the selected toolbar row) or **remove** it.
+- Move the selected toolbar row with the **up / down** buttons beside the
+  list. They stay in place, so you can keep clicking until the row is where
+  you want it.
+- **Double-click** a row to move it to the other list, or **drag** rows
+  within the toolbar list and between the lists.
+- *Separator* can be added as often as you like; a removed separator simply
+  disappears.
+- **Reset** brings back Joplin's order with everything visible.
 - Changes apply when you click **Save**.
 
-The customize button is always shown as the last button, so the dialog always stays one click away. It is listed at the end of the dialog but can't be moved or hidden.
+The customize button is always shown as the last button, so the dialog always
+stays one click away.
 
 ## How it works
 
@@ -54,6 +67,7 @@ stylesheet and loads it with `joplin.window.loadChromeCssFile`. Buttons are
 identified by their icon, because they have no id and their tooltips are
 translated. A CodeMirror content script reads the live toolbar so the dialog
 lists exactly the buttons you have, with their tooltips in your language.
+Added separators are drawn as a gap of the same width as Joplin's own.
 
 ## Building
 
